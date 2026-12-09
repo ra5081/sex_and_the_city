@@ -43,6 +43,12 @@
   <!-- 2000s ANALOG FILM & NEWSPRINT GRAIN OVERLAY -->
   <div class="newsprint-grain-overlay" aria-hidden="true"></div>
 
+  <!-- LOOPING BACKGROUND MUSIC -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="bgMusic.m4a" type="audio/mp4" />
+    <source src="bgMusic.mp3" type="audio/mpeg" />
+  </audio>
+
   <!-- OUTER BROADSHEET NEWSPAPER SHEET -->
   <div class="broadsheet-page max-w-6xl w-full mx-auto border-x-0 sm:border-2 border-ink flex-grow flex flex-col justify-between">
 
@@ -94,7 +100,17 @@
       <div class="news-dateline-bar py-2 px-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-xs font-mono uppercase tracking-widest text-ink font-bold">
         <span>ISSUE NO. 01 • NEW YORK CITY • DECEMBER 2026</span>
         <span class="hidden lg:inline">CULTURE / NIGHTLIFE / SITUATIONSHIPS</span>
-        <span id="scene-indicator" class="text-crimson">FRONT PAGE</span>
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            id="music-toggle-btn"
+            onclick="toggleMusic()"
+            class="border border-ink px-2 py-0.5 bg-newsprintDark hover:bg-ink hover:text-newsprint transition-colors cursor-pointer"
+          >
+            SOUND: OFF
+          </button>
+          <span id="scene-indicator" class="text-crimson">FRONT PAGE</span>
+        </div>
       </div>
     </header>
 
@@ -559,12 +575,9 @@
     };
 
     // =========================================================================
-    // 2. BRANCHING STORYLINE ENGINE (11 Scenes • Varied Answer Order)
+    // 2. BRANCHING STORYLINE ENGINE (11 Scenes)
     // =========================================================================
     const STORY_SCENES = [
-      // -----------------------------------------------------------------------
-      // SCENE 01: FRIDAY NIGHT RECAP (Order: Alex, Rachel, Carmen, Jamey)
-      // -----------------------------------------------------------------------
       {
         id: 'friday_night_recap',
         timestamp: '01 / 11 • 9:30 AM',
@@ -598,10 +611,6 @@
           }
         ]
       },
-
-      // -----------------------------------------------------------------------
-      // SCENE 02: SATURDAY MORNING & DAYTIME PATH (Order: Alex, Rachel, Carmen, Jamey)
-      // -----------------------------------------------------------------------
       {
         id: 'saturday_daytime_path',
         timestamp: '02 / 11 • 10:30 AM',
@@ -643,10 +652,6 @@
           }
         ]
       },
-
-      // -----------------------------------------------------------------------
-      // SCENE 03: BRANCHING AFTERNOON STORYLINE (Order: Jamey, Alex, Rachel, Carmen)
-      // -----------------------------------------------------------------------
       {
         id: 'afternoon_adventure',
         timestamp: '03 / 11 • 1:30 PM',
@@ -777,10 +782,6 @@
           }
         }
       },
-
-      // -----------------------------------------------------------------------
-      // SCENE 04: LATE AFTERNOON STORYLINE (Order: Carmen, Jamey, Alex, Rachel)
-      // -----------------------------------------------------------------------
       {
         id: 'first_date_logistics',
         timestamp: '04 / 11 • 4:15 PM',
@@ -911,10 +912,6 @@
           }
         }
       },
-
-      // -----------------------------------------------------------------------
-      // SCENE 05: CONVERGENCE AT JAMEY'S HOUSE IN ASTORIA (Order: Rachel, Alex, Jamey, Carmen)
-      // -----------------------------------------------------------------------
       {
         id: 'friend_crush_dm',
         timestamp: '05 / 11 • 6:45 PM',
@@ -948,10 +945,6 @@
           }
         ]
       },
-
-      // -----------------------------------------------------------------------
-      // SCENE 06: PICK YOUR GOING-OUT OUTFIT (Visual Image Grid!)
-      // -----------------------------------------------------------------------
       {
         id: 'choose_going_out_fit',
         timestamp: '06 / 11 • 8:30 PM',
@@ -994,10 +987,6 @@
           }
         ]
       },
-
-      // -----------------------------------------------------------------------
-      // SCENE 07: BIRTHDAY PARTY AT SLATE NYC → DELUXX FLUXX ARRIVAL
-      // -----------------------------------------------------------------------
       {
         id: 'slate_to_deluxx_club',
         timestamp: '07 / 11 • 11:30 PM',
@@ -1031,10 +1020,6 @@
           }
         ]
       },
-
-      // -----------------------------------------------------------------------
-      // SCENE 08: DELUXX FLUXX DJ BOOTH SONG REQUEST
-      // -----------------------------------------------------------------------
       {
         id: 'dj_booth_request',
         timestamp: '08 / 11 • 12:45 AM',
@@ -1068,10 +1053,6 @@
           }
         ]
       },
-
-      // -----------------------------------------------------------------------
-      // SCENE 09: 1:30 AM OUTSIDE DELUXX FLUXX
-      // -----------------------------------------------------------------------
       {
         id: 'hot_take_one',
         timestamp: '09 / 11 • 1:30 AM',
@@ -1104,10 +1085,6 @@
           }
         ]
       },
-
-      // -----------------------------------------------------------------------
-      // SCENE 10: HEADING BACK TO ASTORIA — HALAL FOOD & CHAMPION PIZZA
-      // -----------------------------------------------------------------------
       {
         id: 'hot_take_two_cravings',
         timestamp: '10 / 11 • 2:45 AM',
@@ -1141,10 +1118,6 @@
           }
         ]
       },
-
-      // -----------------------------------------------------------------------
-      // SCENE 11: FALLING ASLEEP ON JAMEY'S COUCH IN ASTORIA
-      // -----------------------------------------------------------------------
       {
         id: 'astoria_couch_substack',
         timestamp: '11 / 11 • 4:10 AM',
@@ -1190,7 +1163,7 @@
     let choiceMadeInCurrentScene = false;
 
     // =========================================================================
-    // 4. MODAL CONTROLS (Clickable Rachel, Jamey, Carmen, Alex Dossiers)
+    // 4. MODAL CONTROLS
     // =========================================================================
     function openCharacterModal(key) {
       const char = CHARACTERS[key];
@@ -1220,9 +1193,38 @@
     }
 
     // =========================================================================
-    // 5. NAVIGATION & BRANCHING SCENE RENDERING
+    // 5. NAVIGATION, AUDIO & BRANCHING SCENE RENDERING
     // =========================================================================
+    function toggleMusic() {
+      const bgMusic = document.getElementById('bg-music');
+      const btn = document.getElementById('music-toggle-btn');
+      if (!bgMusic) return;
+
+      if (bgMusic.paused) {
+        bgMusic.volume = 0.35;
+        bgMusic.play()
+          .then(() => {
+            if (btn) btn.textContent = 'SOUND: ON';
+          })
+          .catch(() => {});
+      } else {
+        bgMusic.pause();
+        if (btn) btn.textContent = 'SOUND: OFF';
+      }
+    }
+
     function startStory() {
+      const bgMusic = document.getElementById('bg-music');
+      const btn = document.getElementById('music-toggle-btn');
+      if (bgMusic && bgMusic.paused) {
+        bgMusic.volume = 0.35;
+        bgMusic.play()
+          .then(() => {
+            if (btn) btn.textContent = 'SOUND: ON';
+          })
+          .catch(() => {});
+      }
+
       currentSceneIndex = 0;
       activeBranch = null;
       activeBranchLabel = '';
@@ -1368,14 +1370,12 @@
       const barsContainer = document.getElementById('scene-poll-bars');
       const totalLabel = document.getElementById('scene-poll-total');
 
-      // Filter server counts for this scene
       const sceneRows = (statsChoices || []).filter((r) => r.scene_id === sceneId);
       const countsByLabel = {};
       sceneRows.forEach((r) => {
         countsByLabel[r.choice_label] = (countsByLabel[r.choice_label] || 0) + Number(r.count || 0);
       });
 
-      // Ensure at least the player's own vote is counted if the DB hasn't flushed yet
       if (!countsByLabel[selectedChoiceLabel]) {
         countsByLabel[selectedChoiceLabel] = 1;
       }
@@ -1454,7 +1454,6 @@
       feedbackPanel.classList.remove('hidden');
       feedbackPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
-      // Show immediate fallback while fetching live database percentages
       renderSceneLivePoll(rawScene.id, scene.choices, selectedChoice.label, []);
 
       fetch('/api/choice', {
@@ -1521,7 +1520,7 @@
 
       const counts = { rachel: 0, jamey: 0, carmen: 0, alex: 0 };
       (winnersData || []).forEach((row) => {
-        if (counts.hasOwnProperty(row.winner)) {
+        if (Object.prototype.hasOwnProperty.call(counts, row.winner)) {
           counts[row.winner] = Number(row.count || 0);
         }
       });
@@ -1602,7 +1601,6 @@
         .map((p, idx) => `<p class="${idx === 0 ? 'drop-cap' : ''}">${p}</p>`)
         .join('');
 
-      // Render fallback immediately, then update with live global Postgres stats
       renderGlobalWinners(winnerKey, []);
 
       fetch('/api/complete', {
